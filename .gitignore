@@ -1,0 +1,51 @@
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+
+# Node
+node_modules/
+dist/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
+logs/
+
+# Database backups
+# *.sql
+*.dump
+*.bak
+
+# OS
+.DS_Store
+Thumbs.db
+
+# NECTAR local backups
+/frontend_backup_20261123_184559/
+/json_time_backup_20261123_202659/
+
+# Python testing cache
+.pytest_cache/
+
+# Local diagnostic files
+/classpath.txt
+/pptx_dump.txt
+/prd_dump.txt
+/NECTAR_PRD.docx
+/Nectar_Project_Introduction.pptx

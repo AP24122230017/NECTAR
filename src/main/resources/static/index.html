@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NECTAR 2.0 — Secure Cryptocurrency Exchange Simulator</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+  <!-- Top Header Navigation -->
+  <header class="exchange-header">
+    <div class="brand" onclick="app.showView('dashboard')">
+      <span class="logo-icon">N</span>
+      <span>NECTAR</span>
+      <span class="tag">SIMULATOR 2.0</span>
+    </div>
+
+    <nav class="nav-links" id="main-nav">
+      <button class="nav-btn active" data-view="dashboard" onclick="app.showView('dashboard')">Dashboard</button>
+      <button class="nav-btn" data-view="trade" onclick="app.showView('trade')">Trade (CHIX/INR)</button>
+      <button class="nav-btn" data-view="wallet" onclick="app.showView('wallet')">Wallet & Ledger</button>
+      <button class="nav-btn" data-view="p2p" onclick="app.showView('p2p')">P2P Transfers</button>
+      <button class="nav-btn" data-view="portfolio" onclick="app.showView('portfolio')">Portfolio</button>
+      <button class="nav-btn" data-view="ai" onclick="app.showView('ai')">AI Insights</button>
+      <button class="nav-btn" data-view="bots" onclick="app.showView('bots')">Bots</button>
+      <button class="nav-btn hidden" id="admin-nav-btn" data-view="admin" onclick="app.showView('admin')">Admin</button>
+    </nav>
+
+    <div class="user-status-bar">
+      <div id="unauth-controls">
+        <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;" onclick="app.showAuthModal('login')">Sign In</button>
+        <button class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.82rem;" onclick="app.showAuthModal('register')">Register</button>
+      </div>
+
+      <div id="auth-controls" class="hidden">
+        <div class="user-badge">
+          <span id="user-display-name">Student</span>
+          <span class="role-pill" id="user-role-pill">STUDENT</span>
+        </div>
+        <button class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.82rem;" onclick="app.logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Area -->
+  <main class="exchange-main">
+
+    <!-- 1. DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view-section active">
+      <!-- Ticker Stats Grid -->
+      <div class="grid-4" style="margin-bottom: 1.25rem;">
+        <div class="stat-card">
+          <div class="stat-label">CHIX/INR Last Price</div>
+          <div class="stat-value up" id="dash-last-price">₹1,000.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">24h High / Low</div>
+          <div class="stat-value" style="font-size: 1.1rem;" id="dash-high-low">₹1,050 / ₹980</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">24h Volume</div>
+          <div class="stat-value" id="dash-volume">0.00 CHIX</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Your Estimated Net Worth</div>
+          <div class="stat-value" style="color: var(--accent-gold);" id="dash-net-worth">₹50,000.00</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Live Price Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">CHIX/INR Simulated Market Trend</div>
+            <span class="badge badge-green">LIVE (3s POLLING)</span>
+          </div>
+          <canvas id="priceChartCanvas" width="700" height="300" style="width: 100%; height: 260px; background: #0b0e14; border-radius: 6px;"></canvas>
+        </div>
+
+        <!-- Wallet Quick Overview -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Virtual Account Balances</div>
+            <button class="btn btn-secondary" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;" onclick="app.loadWallet()">Refresh</button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div style="background: var(--bg-card); padding: 1rem; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Virtual Cash (INR)</div>
+                <div style="font-size: 1.35rem; font-weight: 700;" id="dash-avail-inr">₹50,000.00</div>
+              </div>
+              <div style="text-align: right; font-size: 0.8rem; color: var(--text-muted);">
+                Reserved: <span id="dash-res-inr">₹0.00</span>
+              </div>
+            </div>
+
+            <div style="background: var(--bg-card); padding: 1rem; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Virtual Coins (CHIX)</div>
+                <div style="font-size: 1.35rem; font-weight: 700; color: #60a5fa;" id="dash-avail-chix">0.00000000 CHIX</div>
+              </div>
+              <div style="text-align: right; font-size: 0.8rem; color: var(--text-muted);">
+                Reserved: <span id="dash-res-chix">0.00000000</span>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+              <button class="btn btn-buy" style="flex: 1;" onclick="app.showView('trade')">Trade CHIX</button>
+              <button class="btn btn-secondary" style="flex: 1;" onclick="app.showView('p2p')">Send P2P</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TRADING TERMINAL VIEW -->
+    <section id="view-trade" class="view-section">
+      <div class="trading-layout">
+        <!-- Order Book Depth -->
+        <div class="card" style="padding: 0.75rem;">
+          <div class="card-header" style="padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+            <div class="card-title" style="font-size: 0.95rem;">Order Book</div>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Price-Time Priority</span>
+          </div>
+
+          <!-- Asks (Sells) Table -->
+          <table class="order-book-table">
+            <thead>
+              <tr><th>Price (INR)</th><th>Size (CHIX)</th><th>Total</th></tr>
+            </thead>
+            <tbody id="order-book-asks">
+              <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Loading asks...</td></tr>
+            </tbody>
+          </table>
+
+          <!-- Mid Spread Indicator -->
+          <div class="spread-row" id="order-book-spread">Spread: ₹0.00 (0.00%)</div>
+
+          <!-- Bids (Buys) Table -->
+          <table class="order-book-table">
+            <tbody id="order-book-bids">
+              <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">Loading bids...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Center Chart & Open Orders -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">CHIX / INR Trading Terminal</div>
+              <span id="trade-ticker-price" style="font-size: 1.15rem; font-weight: 700; color: var(--buy-green);">₹1,000.00</span>
+            </div>
+            <canvas id="tradeChartCanvas" width="700" height="240" style="width: 100%; height: 220px; background: #0b0e14; border-radius: 6px;"></canvas>
+          </div>
+
+          <!-- Open Orders Table -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Your Open Orders</div>
+              <button class="btn btn-secondary" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="app.loadUserOrders()">Refresh</button>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th>Time</th><th>Side</th><th>Type</th><th>Price</th><th>Remaining</th><th>Action</th></tr>
+              </thead>
+              <tbody id="user-open-orders-body">
+                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No open orders</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right Side: Order Execution Form -->
+        <div class="card">
+          <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+            <button id="tab-buy" class="btn btn-buy" onclick="app.setOrderSide('BUY')">BUY CHIX</button>
+            <button id="tab-sell" class="btn btn-secondary" onclick="app.setOrderSide('SELL')">SELL CHIX</button>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+            <button id="type-limit" class="btn btn-secondary active" style="flex: 1; padding: 0.35rem 0; font-size: 0.8rem;" onclick="app.setOrderType('LIMIT')">Limit</button>
+            <button id="type-market" class="btn btn-secondary" style="flex: 1; padding: 0.35rem 0; font-size: 0.8rem;" onclick="app.setOrderType('MARKET')">Market</button>
+          </div>
+
+          <form id="order-form" onsubmit="app.submitOrder(event)">
+            <div class="form-group" id="limit-price-group">
+              <label class="form-label">Price (INR)</label>
+              <input type="number" step="0.01" min="0.01" class="form-input" id="order-price" placeholder="1000.00" oninput="app.calculateOrderTotal()">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Quantity (CHIX)</label>
+              <input type="number" step="0.0001" min="0.0001" class="form-input" id="order-qty" placeholder="1.0000" required oninput="app.calculateOrderTotal()">
+              <div class="quick-fill-group">
+                <button type="button" class="quick-fill-btn" onclick="app.quickFill(0.25)">25%</button>
+                <button type="button" class="quick-fill-btn" onclick="app.quickFill(0.50)">50%</button>
+                <button type="button" class="quick-fill-btn" onclick="app.quickFill(0.75)">75%</button>
+                <button type="button" class="quick-fill-btn" onclick="app.quickFill(1.00)">100%</button>
+              </div>
+            </div>
+
+            <div style="background: var(--bg-card); padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.85rem;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                <span style="color: var(--text-secondary);">Estimated Total:</span>
+                <span id="order-est-total" style="font-weight: 600;">₹0.00</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-secondary);">Available:</span>
+                <span id="order-avail-balance" style="font-weight: 600;">₹50,000.00</span>
+              </div>
+            </div>
+
+            <button type="submit" id="order-submit-btn" class="btn btn-buy">Place BUY Order</button>
+          </form>
+
+          <!-- Recent Public Trades -->
+          <div style="margin-top: 1.5rem;">
+            <div class="card-title" style="font-size: 0.9rem; margin-bottom: 0.5rem;">Recent Market Trades</div>
+            <table class="data-table" style="font-size: 0.78rem;">
+              <thead><tr><th>Price</th><th>Size</th><th>Time</th></tr></thead>
+              <tbody id="recent-trades-body">
+                <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">No trades yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. WALLET & ACCOUNTING VIEW -->
+    <section id="view-wallet" class="view-section">
+      <div class="grid-2" style="margin-bottom: 1.25rem;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Virtual INR Balance</div>
+            <span class="badge badge-gold">₹50,000 Starting Grant</span>
+          </div>
+          <div style="display: flex; justify-content: space-around; padding: 1rem 0;">
+            <div>
+              <div class="stat-label">Available to Spend</div>
+              <div class="stat-value" id="wallet-avail-inr">₹50,000.00</div>
+            </div>
+            <div>
+              <div class="stat-label">Reserved in Active Orders</div>
+              <div class="stat-value" style="color: var(--text-muted);" id="wallet-res-inr">₹0.00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Virtual CHIX Coin Balance</div>
+            <span class="badge badge-blue">Native CHIX Token</span>
+          </div>
+          <div style="display: flex; justify-content: space-around; padding: 1rem 0;">
+            <div>
+              <div class="stat-label">Available to Trade/Send</div>
+              <div class="stat-value" style="color: #60a5fa;" id="wallet-avail-chix">0.00000000</div>
+            </div>
+            <div>
+              <div class="stat-label">Reserved in Active Orders</div>
+              <div class="stat-value" style="color: var(--text-muted);" id="wallet-res-chix">0.00000000</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ledger Audit History & Reconciliation -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Double-Entry Immutable Ledger Audit Trail</div>
+          <button class="btn btn-secondary" onclick="app.verifyReconciliation()">Verify Ledger Reconciliation</button>
+        </div>
+        <div id="reconciliation-report" class="hidden" style="margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 6px; background: rgba(14, 203, 129, 0.15); border: 1px solid var(--buy-green); font-size: 0.85rem;">
+          <strong>Ledger Reconciliation Passed:</strong> All wallet balances match exact sum of ledger debits and credits.
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>ID</th><th>Tx Group ID</th><th>Account</th><th>Asset</th><th>Direction</th><th>Amount</th><th>Reference</th><th>Timestamp</th></tr>
+          </thead>
+          <tbody id="ledger-entries-body">
+            <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading ledger...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. P2P TRANSFERS VIEW (ECDSA SIGNED) -->
+    <section id="view-p2p" class="view-section">
+      <div class="grid-2">
+        <!-- Transfer Form -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Send Signed CHIX Transfer</div>
+            <span class="badge badge-gold">ECDSA P-256 Auth</span>
+          </div>
+
+          <div id="key-status-box" style="background: var(--bg-card); padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.85rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Client Signing Key: <strong id="key-status-text" style="color: var(--buy-green);">Registered</strong></span>
+              <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="app.setupEcdsaKey()">Generate / Rotate Key</button>
+            </div>
+          </div>
+
+          <form id="p2p-form" onsubmit="app.submitP2pTransfer(event)">
+            <div class="form-group">
+              <label class="form-label">Recipient Username or Email</label>
+              <input type="text" class="form-input" id="p2p-recipient" placeholder="student02" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Amount (CHIX)</label>
+              <input type="number" step="0.0001" min="0.0001" class="form-input" id="p2p-amount" placeholder="2.5000" required>
+            </div>
+
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
+              Payload will be canonically serialized and signed in browser using Web Crypto API NIST P-256 private key before submission.
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Sign & Authorize Transfer</button>
+          </form>
+        </div>
+
+        <!-- Transfer History -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">P2P Transfer History</div>
+            <button class="btn btn-secondary" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;" onclick="app.loadTransfers()">Refresh</button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Direction</th><th>Party</th><th>Amount</th><th>Status</th><th>Nonce</th><th>Date</th></tr>
+            </thead>
+            <tbody id="transfers-history-body">
+              <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No transfers yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PORTFOLIO VIEW -->
+    <section id="view-portfolio" class="view-section">
+      <div class="grid-3" style="margin-bottom: 1.25rem;">
+        <div class="stat-card">
+          <div class="stat-label">Total Portfolio Value</div>
+          <div class="stat-value" style="color: var(--accent-gold);" id="port-total-val">₹50,000.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">INR Cash Holdings</div>
+          <div class="stat-value" id="port-inr-val">₹50,000.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">CHIX Asset Valuation</div>
+          <div class="stat-value" style="color: #60a5fa;" id="port-chix-val">₹0.00</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Portfolio Holdings Breakdown</div>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Asset</th><th>Available</th><th>Reserved</th><th>Total Balance</th><th>Market Price</th><th>Value (INR)</th></tr></thead>
+          <tbody id="portfolio-table-body">
+            <tr><td>INR (Rupees)</td><td id="p-avail-inr">₹50,000.00</td><td id="p-res-inr">₹0.00</td><td id="p-tot-inr">₹50,000.00</td><td>₹1.00</td><td id="p-val-inr">₹50,000.00</td></tr>
+            <tr><td>CHIX (Coin)</td><td id="p-avail-chix">0.00000000</td><td id="p-res-chix">0.00000000</td><td id="p-tot-chix">0.00000000</td><td id="p-chix-price">₹1,000.00</td><td id="p-val-chix">₹0.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. AI INSIGHTS VIEW -->
+    <section id="view-ai" class="view-section">
+      <div class="grid-3" style="margin-bottom: 1.25rem;">
+        <div class="card">
+          <div class="stat-label">Predicted Market Trend</div>
+          <div class="stat-value up" id="ai-trend-direction">BULLISH</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">Confidence: <span id="ai-confidence">84.5%</span></div>
+        </div>
+
+        <div class="card">
+          <div class="stat-label">5-Minute Target Price</div>
+          <div class="stat-value" id="ai-target-price">₹1,045.00</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">Method: heuristic rules (no trained ML)</div>
+        </div>
+
+        <div class="card">
+          <div class="stat-label">Adaptive Bot Recommendation</div>
+          <div class="stat-value" style="color: var(--accent-gold);" id="ai-bot-strategy">LIQUIDITY</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">Regime: Range-bound spread making</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent AI Market Predictions</div></div>
+          <table class="data-table">
+            <thead><tr><th>Symbol</th><th>Direction</th><th>Confidence</th><th>Ref Price</th><th>Target Time</th></tr></thead>
+            <tbody id="ai-predictions-body">
+              <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading predictions...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">AI Fraud & Anomaly Assessments</div></div>
+          <table class="data-table">
+            <thead><tr><th>Type</th><th>Risk Score</th><th>Level</th><th>Patterns</th><th>Time</th></tr></thead>
+            <tbody id="ai-fraud-body">
+              <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No suspicious activities detected</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. BOT ACTIVITY VIEW -->
+    <section id="view-bots" class="view-section">
+      <div class="grid-4" style="margin-bottom: 1.25rem;">
+        <div class="card">
+          <div class="card-title" style="font-size: 0.95rem;">Momentum Bot</div>
+          <span class="badge badge-green" style="margin: 0.5rem 0;">ACTIVE</span>
+          <p style="font-size: 0.78rem; color: var(--text-secondary);">Trades in the direction of the recent price trend.</p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="font-size: 0.95rem;">Contrarian Bot</div>
+          <span class="badge badge-green" style="margin: 0.5rem 0;">ACTIVE</span>
+          <p style="font-size: 0.78rem; color: var(--text-secondary);">Buys dips and sells rallies to capture mean-reversion.</p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="font-size: 0.95rem;">Liquidity Bot</div>
+          <span class="badge badge-green" style="margin: 0.5rem 0;">ACTIVE</span>
+          <p style="font-size: 0.78rem; color: var(--text-secondary);">Provides tight two-sided limit orders around mid-price.</p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="font-size: 0.95rem;">Opportunistic Bot</div>
+          <span class="badge badge-green" style="margin: 0.5rem 0;">ACTIVE</span>
+          <p style="font-size: 0.78rem; color: var(--text-secondary);">Exploits wide bid-ask spreads and liquidity gaps.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Automated Bot Decisions & Order Submissions</div></div>
+        <table class="data-table">
+          <thead><tr><th>Bot</th><th>Order ID</th><th>Decision Reason</th><th>Timestamp</th></tr></thead>
+          <tbody id="bot-activity-body">
+            <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Loading bot activity...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. ADMIN DASHBOARD VIEW -->
+    <section id="view-admin" class="view-section">
+      <div class="grid-2" style="margin-bottom: 1.25rem;">
+        <!-- Cryptographic Audit Chain Verification -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">SHA-256 Audit Log Hash-Chain Verification</div>
+            <button class="btn btn-primary" onclick="app.verifyAuditChain()">Verify Audit Chain</button>
+          </div>
+          <div id="audit-verify-result" style="padding: 1rem; border-radius: 6px; background: var(--bg-card); font-size: 0.88rem;">
+            Click 'Verify Audit Chain' to mathematically verify that every audit record in MySQL forms an unbroken SHA-256 cryptographic chain.
+          </div>
+        </div>
+
+        <!-- System Health Monitor -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">System Health & Engine Status</div>
+          </div>
+          <div style="font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.5rem;">
+            <div style="display: flex; justify-content: space-between;"><span>MySQL 8 Connection Pool:</span> <span class="badge badge-green" id="admin-db-status">UP</span></div>
+            <div style="display: flex; justify-content: space-between;"><span>Price-Time Matching Engine:</span> <span class="badge badge-green">RUNNING</span></div>
+            <div style="display: flex; justify-content: space-between;"><span>Automated Bot Scheduler:</span> <span class="badge badge-green" id="admin-bot-status">ACTIVE</span></div>
+            <div style="display: flex; justify-content: space-between;"><span>FastAPI AI Microservice:</span> <span class="badge badge-blue">ONLINE</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Management Table -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div class="card-header">
+          <div class="card-title">User Account Management</div>
+          <button class="btn btn-secondary" onclick="app.loadAdminUsers()">Refresh Users</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Available INR</th><th>CHIX Balance</th><th>Action</th></tr></thead>
+          <tbody id="admin-users-body">
+            <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Security Events -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">Security Event Audit Stream</div></div>
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Event Type</th><th>Severity</th><th>User ID</th><th>IP Address</th><th>Correlation ID</th><th>Timestamp</th></tr></thead>
+          <tbody id="admin-security-events-body">
+            <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Loading events...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="card-header">
+        <div class="card-title" id="auth-modal-title">Sign In to NECTAR</div>
+        <button class="btn btn-secondary" style="padding: 0.2rem 0.5rem;" onclick="app.closeAuthModal()">✕</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="app.handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Username or Email</label>
+          <input type="text" class="form-input" id="login-identifier" placeholder="student02" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="login-password" placeholder="••••••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Sign In</button>
+        <div style="text-align: center; margin-top: 1rem; font-size: 0.82rem;">
+          Don't have an account? <a href="#" style="color: var(--accent-gold);" onclick="app.switchAuthMode('register')">Register here</a>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="hidden" onsubmit="app.handleRegister(event)">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-input" id="reg-username" placeholder="chinmaya" required pattern="[A-Za-z0-9_]{3,50}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">College Email</label>
+          <input type="email" class="form-input" id="reg-email" placeholder="student@college.edu" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password (Min 12 characters)</label>
+          <input type="password" class="form-input" id="reg-password" placeholder="••••••••••••" required minlength="12">
+        </div>
+        <div style="background: rgba(240, 185, 11, 0.1); padding: 0.75rem; border-radius: 6px; font-size: 0.8rem; margin-bottom: 1rem; color: var(--accent-gold);">
+          ★ You will instantly receive a ₹50,000 virtual INR grant in your secure simulated wallet upon registration!
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Student Account</button>
+        <div style="text-align: center; margin-top: 1rem; font-size: 0.82rem;">
+          Already registered? <a href="#" style="color: var(--accent-gold);" onclick="app.switchAuthMode('login')">Sign in</a>
+        </div>
+      </form>
+
+      <!-- 2FA Challenge Form -->
+      <form id="twofa-form" class="hidden" onsubmit="app.handle2FaSubmit(event)">
+        <div style="text-align: center; margin-bottom: 1rem;">
+          <div style="font-size: 1.1rem; font-weight: 600;">Two-Factor Authentication</div>
+          <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.35rem;">Enter the 6-digit code from your Authenticator app.</div>
+        </div>
+        <div class="form-group">
+          <input type="text" class="form-input" id="twofa-code" placeholder="000000" maxlength="6" style="text-align: center; font-size: 1.5rem; letter-spacing: 4px;" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Verify & Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
