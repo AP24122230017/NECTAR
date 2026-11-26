@@ -1,4 +1,4 @@
-# NECTAR 2.0
+# NECTAR 
 
 NECTAR is an educational, multi-user CHIX/INR exchange simulator. It uses
 virtual balances only: it does not handle real money or cryptocurrency and
